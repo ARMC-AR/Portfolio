@@ -230,10 +230,23 @@ footer small{grid-column:1/-1;color:#8c8983;margin-top:30px}
 .lg{background:#fff;border-left:8px solid var(--c)!important;padding:14px 16px;display:flex!important;flex-direction:column;justify-content:center;text-align:left}
 .lg b{display:block;font-size:clamp(14px,1.45vw,22px);font-weight:900;letter-spacing:-.02em;color:var(--c);line-height:1}
 .lg span{display:block;font-size:clamp(10px,.9vw,13px);font-weight:600;color:#555;margin-top:6px}
+
+/* typing career lines flowing upwards behind the pass */
+#intro .tf{position:absolute;inset:0;z-index:0;pointer-events:none;display:flex;justify-content:space-between;padding:0 4vw;-webkit-mask-image:linear-gradient(transparent 0,#000 22%,#000 92%,transparent);mask-image:linear-gradient(transparent 0,#000 22%,#000 92%,transparent)}
+#intro .il,#intro button,#intro small{position:relative;z-index:1}
+#intro .col{width:min(34vw,440px);height:100%;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding-bottom:8vh;font:500 clamp(12px,1.05vw,15px)/1.9 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:rgba(205,218,240,.4);letter-spacing:.01em}
+#intro .col.r{text-align:right}
+#intro .ln{line-height:1.55;margin-top:4px;animation:lnUp .5s ease-out}
+#intro .ln b{color:rgba(226,192,106,.6);font-weight:700}#intro .ln.hu{font-style:italic}#intro .ln.hu b{color:rgba(150,185,255,.7)}#intro .ln.t{color:rgba(225,235,250,.8)}#intro .ln.sy.t b{color:#e2c06a}#intro .ln.hu.t b{color:#9cc0ff}#intro .ln.sy{margin-bottom:6px}
+#intro .ln.t::after{content:"▍";color:#e2c06a;animation:cur .8s steps(1) infinite;margin-left:2px}
+@keyframes lnUp{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes cur{50%{opacity:0}}
+@media(max-width:760px){#intro .tf{padding:0 5vw}#intro .col.r{display:none}#intro .col{width:100%;opacity:.35}}
 </style>
 </head>
 <body>
 <div id="intro" role="dialog" aria-label="Portfolio pass">
+ <div class="tf" aria-hidden="true"><div class="col" id="tfL"></div><div class="col r" id="tfR"></div></div>
  <div class="il"><div class="ip" id="introPass"><div class="top"><span>PORTFOLIO PASS</span><span>HRIS</span></div><img src="photo.jpg" alt="Abdul Rahuman" width="720" height="720"><b>Abdul Rahuman</b><span class="r">HRIS Lead · Ali Bin Ali Holdings</span><div class="row"><span>Doha, Qatar</span><span>Status <i>● Available now</i></span></div><div class="bc"></div></div></div>
  <button id="enter" type="button">Enter portfolio →</button>
  <small>Tap the pass or press Enter</small>
@@ -434,7 +447,37 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){i.remove();h.classLis
 document.getElementById('enter').onclick=go;document.getElementById('introPass').onclick=go;
 addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='Escape')go()},{once:false});
 addEventListener('wheel',go,{once:true,passive:true});
-setTimeout(go,6500);})();
+setTimeout(go,8500);})();
+
+// opening screen: a recruiter (human) and the system write to each other, flowing upwards
+(function(){const L=document.getElementById('tfL'),R=document.getElementById('tfR');if(!L)return;
+ const chat=[
+  ['Who is Abdul Rahuman?','HRIS Lead · Ali Bin Ali Holdings · Doha'],
+  ['How much experience?','15 years in HR technology · 6 countries'],
+  ['Which HRIS platforms?','Darwinbox · Oracle Fusion HCM 26C · Oracle EBS R12 · SAP SuccessFactors'],
+  ['How many employees?','5,000+ across Qatar · KSA · Kuwait'],
+  ['People analytics?','10+ Power BI dashboards for HR leadership'],
+  ['Automation?','PowerApps + Power Automate · 45% less manual work'],
+  ['Any AI work?','HR chatbot in Teams · 85% adoption in 3 months'],
+  ['Recognition?','Best Performer 2026 · AI Innovation Architect 2025'],
+  ['Certifications?','SHRM-CP · Rocketlane · Highfield Level 3'],
+  ['Education?','MBA Human Resources · Anna University'],
+  ['Before Ali Bin Ali?','HR Manager · Oman Fasteners · 2017–2023'],
+  ['When can he start?','Immediately · transferable visa'],
+  ['Open to relocation?','Yes · GCC, India and global roles']];
+ const intro=document.getElementById('intro');let q=0,side=0,timers=[];
+ const T=(f,ms)=>timers.push(setTimeout(f,ms));
+ const line=(col,who,txt,typed,done)=>{const d=document.createElement('div');d.className='ln '+(who==='you'?'hu':'sy')+(typed?' t':'');
+  d.innerHTML='<b>'+(who==='you'?'recruiter':'system')+' ›&nbsp;</b>';col.appendChild(d);while(col.children.length>30)col.firstChild.remove();
+  if(!typed){d.appendChild(document.createTextNode(txt));return}
+  const tn=d.appendChild(document.createTextNode(''));let n=0;
+  const step=()=>{if(!document.body.contains(intro)){timers.forEach(clearTimeout);return}
+   if(n<=txt.length){tn.textContent=txt.slice(0,n++);T(step,who==='you'?55+Math.random()*90:16)}else{d.classList.remove('t');done&&done()}};step()};
+ const turn=()=>{if(!document.body.contains(intro))return;const col=side++%2?R:L,[ask,ans]=chat[q++%chat.length];
+  line(col,'you',ask,true,()=>T(()=>line(col,'sys',ans,true,()=>T(turn,250)),350))};
+ // fill the screen with earlier conversation, then start live typing in both columns
+ for(let i=0;i<12;i++){const col=i%2?R:L,[ask,ans]=chat[i%chat.length];line(col,'you',ask);line(col,'sys',ans)}
+ q=12;turn();T(turn,900);})();
 </script>
 </body>
 </html>
